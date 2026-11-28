@@ -6,43 +6,42 @@ const initialState = { patientInfo: { data: null, isLoading: false, hasError: fa
   todayPatients:{},
   createHistory: { isLoading: false, hasError: false },
   created: {},
-  patient: {},
-  todayPatients:{} }
+  patient: {} }
 
-const url = process.env.REACT_APP_API_URL
+const url = process.env.NEXT_PUBLIC_API_URL
 
 export const getPatients = createAsyncThunk(
   "patients/getPatients",
-  async () => {
+  async (_, { rejectWithValue }) => {
     try {
 
       const response = await axios.get(url + '/patient')
       return response.data;
     } catch (error) {
-      console.error(error);
+      return rejectWithValue(error.response?.data || { message: error.message });
     }
   });
 
   export const createCase = createAsyncThunk(
     "patients/creatCase",
-    async (data) => {
+    async (data, { rejectWithValue }) => {
       try {
         const {id,form}=data
         const response = await  axios.post(url+`/patient/${id}/recheck`,form)
         return response.status;
       } catch (error) {
-        return error.message
+        return rejectWithValue(error.response?.data || { message: error.message });
       }
     });
 
 export const getPatientData = createAsyncThunk(
   "patients/getPatientData",
-  async (id) => {
+  async (id, { rejectWithValue }) => {
     try {
       const response = await axios.get(url + `/patient/${id}`)
       return response.data;
     } catch (error) {
-      return error.message
+      return rejectWithValue(error.response?.data || { message: error.message });
     }
   });
 
@@ -67,25 +66,25 @@ export const getPatientData = createAsyncThunk(
 
   export const fetchTodayPatients = createAsyncThunk(
     "patients/fetchTodayPatients",
-    async (id) => {
+    async (_, { rejectWithValue }) => {
       try {
         const response = await axios.get(url + `/patient/today`)
         return response.data;
       } catch (error) {
-        return error.message
+        return rejectWithValue(error.response?.data || { message: error.message });
       }
     });
 
 
 export const sendHistory = createAsyncThunk(
   "patient/sendHistory",
-  async (param) => {
+  async (param, { rejectWithValue }) => {
     try {
       const { id, data } = param
       const request =await axios.post(url + `/patient/${id}/medical_history`, data)
       return request.status
     } catch (error) {
-      return error.message
+      return rejectWithValue(error.response?.data || { message: error.message });
     }
   },
 )
@@ -138,7 +137,7 @@ export const PatientSlice = createSlice({
         state.patientInfo.hasError = false;
       })
       .addCase(getPatientData.fulfilled, (state, action) => {
-        state.patientInfo = action.payload;
+        state.patientInfo = { ...action.payload };
         state.patientInfo.isLoading = false;
         state.patientInfo.hasError = false
       })

@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState } from 'react';
 import { createAppointment, getAppointments } from '../../redux/Secertaria';
 import { useDispatch, useSelector } from 'react-redux';
@@ -8,30 +10,29 @@ const AppointmentForm = ({ setIsOpen }) => {
   const [formData, setFormData] = useState({
     patient_id: '',
     visit_type: '',
-    date: `${year}-${month}-${day}`,
+    date: `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`,
     time: '',
   });
-  const token = localStorage.getItem('token')
   const dispatch = useDispatch();
 
-  const loading = useSelector(state => state.secertaria.createNew.isLoading)
+  const loading = useSelector(state => state.secertaria.createNew?.isLoading)
 
   const handleChange = (e) => {
     const { name, value } = e.target;
 
-    if (name === 'time') {
-      // Append ':00' to the time value to include seconds
-      const timeWithSeconds = value + ':00';
-      setFormData({ ...formData, [name]: timeWithSeconds });
-    } else {
-      setFormData({ ...formData, [name]: value });
-    }
+    setFormData({ ...formData, [name]: value });
   };
   const handleSubmit = async (e) => {
     e.preventDefault(); // Prevent page refresh
 
     // Wait for createAppointment to fulfill before dispatching getAppointments
-    const resultAction = await dispatch(createAppointment({ formData, token }));
+    const token = localStorage.getItem('token');
+    const payload = {
+      ...formData,
+      date: `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`,
+      time: formData.time.length === 5 ? `${formData.time}:00` : formData.time,
+    };
+    const resultAction = await dispatch(createAppointment({ formData: payload, token }));
 
     if (createAppointment.fulfilled.match(resultAction)) {
       dispatch(getAppointments({ day, month, year }));
@@ -48,8 +49,8 @@ const AppointmentForm = ({ setIsOpen }) => {
           {loading && <SuccessToaster title={'creating appointment...'} />}
           <div>
             <label htmlFor="patient_id" className="block text-sm font-medium text-gray-700">Patient ID</label>
-            <select className='text-gray-500' name="patient_id" value={formData.patient_id} onChange={handleChange}>
-              <option selected>nothing selected</option>
+            <select className='form-input w-full text-gray-700' id="patient_id" name="patient_id" value={formData.patient_id} onChange={handleChange} required>
+              <option value="" disabled>Select patient</option>
               {patients?.map(item => (
                 <option key={item.id} value={item.id}>{item.name}</option>
               ))}
@@ -88,6 +89,7 @@ const AppointmentForm = ({ setIsOpen }) => {
           <div>
             <button
               type="submit"
+              disabled={loading}
               className="w-full bg-indigo-600 text-white py-2 px-4 rounded-md shadow hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             >
               Create Appointment

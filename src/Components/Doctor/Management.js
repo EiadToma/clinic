@@ -1,7 +1,7 @@
 import React from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { updateManage } from '../../redux/FaqSlice'
-import { MultiSelect } from 'react-multi-select-component'
+import { MultiSelect } from '../MultiSelect'
 const Management = () => {
     const dispatch = useDispatch()
     const [labs,setLabs]=React.useState([])

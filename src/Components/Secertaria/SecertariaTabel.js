@@ -1,6 +1,8 @@
+'use client';
+
 import React, { useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { setpatientID } from '../../redux/PatientSlice';
 import { getPatients, PatientsData } from "../../redux/PatientSlice"
 import SearchSection from '../SearchSection';
@@ -13,15 +15,15 @@ const SecertariaTabel = () => {
   if (searchData)
     data = searchData
   if (localSearch)
-    data = data.filter(item => item.name && item.name.toLowerCase().includes(localSearch.toLowerCase()));
+    data = data?.filter(item => item.name && item.name.toLowerCase().includes(localSearch.toLowerCase()));
   const dispatch = useDispatch()
   useEffect(() => {
     dispatch(getPatients())
-  }, [])
+  }, [dispatch])
   return (
     <div className='w-10/12 m-auto' >
       <SearchSection />
-      <div className={`relative w-full shadow-md sm:rounded-lg ${Theme === 'dark' ? 'dark:bg-gray-900' : ''}`}>
+      <div className={`relative w-full overflow-x-auto shadow-md sm:rounded-lg ${Theme === 'dark' ? 'dark:bg-gray-900' : ''}`}>
         <table className="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
           <thead className={`text-xs text-gray-700 uppercase bg-gray-50 ${Theme === 'dark' ? ' dark:bg-gray-700 dark:text-gray-400' : ''}`}>
             <tr>
@@ -45,7 +47,7 @@ const SecertariaTabel = () => {
                 <th scope="row" className="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white" >
                   <Link
                     className=' p-2 font-mono text-white bg-green-900 hover:bg-green-1000 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center inline-flex items-center dark:bg-green-800 dark:hover:bg-green-900 dark:focus:ring-blue-800'
-                    to={`${patient?.id}/details`}
+                    href={`/secertariatabel/${patient?.id}/details`}
                     onClick={() => dispatch(setpatientID(patient?.id))}
                   >
                     {patient.name}

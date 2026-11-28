@@ -1,4 +1,7 @@
+'use client';
+
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { useParams } from 'next/navigation';
 import { createCase } from '../redux/PatientSlice';
 import SuccessToaster from '../Components/SuccessToaster';
 import { useDispatch, useSelector } from 'react-redux';
@@ -11,12 +14,12 @@ const MANAGEMENT_OPTIONS = ['bulky dressing', 'light dressing', 'no dressing'];
 
 const NewCase = () => {
   const dispatch = useDispatch();
-  const patientId = useSelector((state) => state.patient.patient?.id);
+  const { id: patientId } = useParams();
   const mode = useSelector((state) => state.user.Mode);
   const loading = useSelector(state => state.patient.case.isLoading);
   
   // Optimized selector - only updates when lab_tests actually changes
-  const labtests = useSelector((state) => state.faq.faqData?.data.data?.lab_tests, 
+  const labtests = useSelector((state) => state.faq.faqData?.data?.data?.lab_tests,
     (prev, next) => JSON.stringify(prev) === JSON.stringify(next)
   );
 
@@ -40,7 +43,6 @@ const NewCase = () => {
     consultations: null,
   });
 
-    console.log(formData);
   // Memoized form update function
   const handleInputChange = useCallback((key, value) => {
     setFormData(prev => {
@@ -65,7 +67,7 @@ const NewCase = () => {
       form.append(key, serializedData[key]);
     });
     
-    dispatch(createCase({ patientId, form }));
+    if (patientId) dispatch(createCase({ id: patientId, form }));
   }, [formData, patientId, dispatch]);
 
   useEffect(() => {
@@ -221,6 +223,7 @@ const NewCase = () => {
       <button
         className="w-48 h-12 transition-all duration-500 m-5 mt-4 px-4 py-2 bg-blue-600 text-white font-bold rounded hover:bg-blue-700"
         onClick={sendCase}
+        disabled={loading || !patientId}
       >
         Add Case
       </button>

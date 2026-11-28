@@ -6,7 +6,7 @@ const ShowRechecks = ({ RecheckData }) => {
   const [xRay, setXray] = useState(false);
   const [consultations, setConsultations] = useState(false);
 
-  const url = process.env.REACT_APP_API_URL;
+  const url = process.env.NEXT_PUBLIC_API_URL;
   const mode = useSelector((state) => state.user.Mode);
   const isDark = mode === "dark";
   const RowStyle = `${isDark ? "bg-gray-800 text-gray-200" : "bg-white text-gray-800"} border-b border-gray-300`;

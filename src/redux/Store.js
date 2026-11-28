@@ -13,7 +13,7 @@ const rootReducer = combineReducers({
 });
 
 // Create the store
-export const store = configureStore({
+export const makeStore = () => configureStore({
   reducer: rootReducer,
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({

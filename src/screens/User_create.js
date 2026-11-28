@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useState } from 'react';
 import { createUser } from '../redux/UserSlice';
 import { useSelector, useDispatch } from 'react-redux';
@@ -12,7 +14,6 @@ const User_create = () => {
 
     const mode = useSelector(state => state.user.Mode)
     const loading = useSelector(state => state.user.createUser.isLoading)
-    const token = localStorage.getItem('token')
     const dispatch = useDispatch()
 
     const handelPassword = (e) => {
@@ -26,18 +27,18 @@ const User_create = () => {
     };
 
     const create_User = () => {
+        const token = localStorage.getItem('token');
         const data = {
             user_name: user_name,
             full_name: fullName,
             password: password,
             type: Number(type)
         }
-        console.log(data)
         dispatch(createUser({data:data,token:token}))
     }
 
     return (
-        <div className={`pb-3 m-auto w-11/12 h-max rounded form-container`}>
+        <div className={`clinic-form form-container`}>
             {loading && <SuccessToaster title='Creating New User' />}
             <div className='title-section m-2'>
                 <div className='col'></div>

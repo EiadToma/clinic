@@ -1,0 +1,195 @@
+.map {
+  width: 100%;
+  min-width: 0;
+  color: var(--clinic-text, #24334a);
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.heading h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  color: var(--clinic-secondary, #64748b);
+}
+
+.legend span {
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 1px solid #be123c;
+  border-radius: 50%;
+  background: #fda4af;
+}
+
+.help {
+  margin: 0 0 1rem;
+  color: var(--clinic-secondary, #64748b);
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.illustration {
+  display: block;
+  width: 100%;
+  max-width: 760px;
+  height: auto;
+  margin: 0 auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem;
+  background: #fff;
+}
+
+.illustration[viewBox="0 0 600 694"] {
+  max-width: 600px;
+}
+
+.region {
+  fill: rgba(255, 255, 255, 0.06);
+  stroke: #64748b;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  cursor: pointer;
+  transition: fill 120ms ease, stroke 120ms ease;
+}
+
+.region:not([data-read-only]):hover {
+  fill: rgba(20, 184, 166, 0.28);
+  stroke: #0f766e;
+}
+
+.region.selected {
+  fill: rgba(244, 63, 94, 0.5);
+  stroke: #9f1239;
+  stroke-width: 1.5;
+}
+
+.region:not([data-read-only]):focus-visible {
+  outline: none;
+  stroke: #1d4ed8;
+  stroke-width: 3;
+  fill: rgba(59, 130, 246, 0.3);
+}
+
+.region[data-read-only] {
+  cursor: default;
+}
+
+.picker {
+  margin-top: 1rem;
+}
+
+.picker label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.controls {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.controls select {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--clinic-border, #cbd5e1);
+  border-radius: 0.5rem;
+  color: var(--clinic-text, #24334a);
+  background: var(--clinic-surface, #fff);
+  font: inherit;
+  font-size: 0.85rem;
+}
+
+.controls button {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid #0f766e;
+  border-radius: 0.5rem;
+  background: #0f766e;
+  color: #fff;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.controls button:hover {
+  background: #115e59;
+}
+
+.controls select:focus-visible,
+.controls button:focus-visible,
+.selection button:focus-visible {
+  outline: 3px solid #60a5fa;
+  outline-offset: 2px;
+}
+
+.status {
+  margin: 0.8rem 0 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.selection {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.selection li {
+  max-width: 100%;
+  border: 1px solid #fecdd3;
+  border-radius: 0.4rem;
+  background: #fff1f2;
+  color: #9f1239;
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.selection li:has(> button) {
+  padding: 0;
+}
+
+.selection li,
+.selection button {
+  padding: 0.4rem 0.5rem;
+}
+
+.selection button {
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+}
+
+@media (max-width: 420px) {
+  .controls {
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .region {
+    transition: none;
+  }
+}

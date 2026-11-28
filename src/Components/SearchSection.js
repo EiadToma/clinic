@@ -1,7 +1,9 @@
-import React, { useState, useRef, useEffect } from 'react';
+"use client";
+
+import React, { useState } from 'react';
 import { localSearch } from '../redux/UserSlice';
 import {useDispatch} from 'react-redux'
-import {getSearch,EmptySearch} from '../redux/UserSlice'
+import {getSearch} from '../redux/UserSlice'
 const SearchSection = () => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [gender, setGender] = useState(null);
@@ -18,8 +20,7 @@ const SearchSection = () => {
   const [phoneNumber, setPhoneNumber] = useState('');
 
   const dispatch = useDispatch()
-  const contentRef = useRef(null);
-    const searchData = {
+  const searchData = {
       gender:gender,
       city:city,
       country:country,
@@ -36,13 +37,7 @@ const SearchSection = () => {
 // make search check if the inputs empty then return all patients
   const cities =['Damascus','Latakia','Hama','Al-Hasakah','Homs','Idlib','Daraa','Deir ez-Zor','Ar-Raqqah','As-Suwayda','Tartus','Rif Dimashq','Aleppo','Al-Qunaytirah']
 
-useEffect(() => {
-    if (isExpanded) {
-      contentRef.current.style.maxHeight = `${contentRef.current.scrollHeight}px`;
-    } else {
-      contentRef.current.style.maxHeight = '0px';
-    }
-  }, [isExpanded]);
+
 
   const toggleExpansion = () => {
     setIsExpanded(!isExpanded);
@@ -63,8 +58,8 @@ useEffect(() => {
   };
 
   return (
-    <div className="m-5 bg-gray-400 rounded overflow-hidden transition-all duration-300">
-      <div className="flex items-center">
+    <div className="patient-search overflow-hidden">
+      <div className="search-controls">
         <input
           type="text"
           placeholder="Search..."
@@ -73,17 +68,18 @@ useEffect(() => {
         />
         <button
           onClick={toggleExpansion}
+          aria-expanded={isExpanded}
+          type="button"
           className=" px-4 w-32 h-10 bg-gray-800 text-white rounded focus:outline-none"
         >
           {isExpanded ? 'Collapse' : 'Advanced '}
         </button>
       </div>
       <div
-        ref={contentRef}
-        className="overflow-hidden transition-all duration-300 ease-in-out"
-        style={{ maxHeight: '0px' }}
+        className="overflow-hidden"
+        hidden={!isExpanded}
       >
-        <div className="p-4 grid grid-cols-1 gap-4 md:grid-cols-6">
+        <div className="p-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <label className="block text-sm font-medium text-gray-700">Gender:</label>
             <div className="flex items-center">

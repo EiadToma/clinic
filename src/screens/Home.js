@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { getPatients, PatientsData,fetchTodayPatients } from "../redux/PatientSlice";
@@ -30,26 +32,26 @@ const Patients = () => {
 
   return (
     <>
-      <div className="container">
+      <div className="container patient-list">
         {/* Filter section */}
-        <div className="flex justify-center m-auto mb-4">
+        <div className="patient-filter">
           <div className={`${mode==='dark'?'bg-gray-600':'bg-gray-100'} p-2 rounded-md shadow-md flex space-x-4`}>
-            <div
+            <button type="button"
               className={`cursor-pointer px-4 py-2 rounded-md ${
                 selectedFilter === "today" ? "bg-blue-500 text-white" : "bg-gray-200"
               }`}
               onClick={() => setSelectedFilter("today")}
             >
               Today
-            </div>
-            <div
+            </button>
+            <button type="button"
               className={`cursor-pointer px-4 py-2 rounded-md ${
                 selectedFilter === "allPatients" ? "bg-blue-500 text-white" : "bg-gray-200"
               }`}
               onClick={() => setSelectedFilter("allPatients")}
             >
               All Patients
-            </div>
+            </button>
           </div>
         </div>
 

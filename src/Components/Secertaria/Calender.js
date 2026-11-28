@@ -1,108 +1,68 @@
-import React, { useState, useEffect } from 'react';
-import { useSelector, useDispatch } from 'react-redux';
-import { getAppointments,SelectedDate } from '../../redux/Secertaria';
+"use client";
+
+import React, { useEffect, useState } from 'react';
+import { useDispatch } from 'react-redux';
+import { getAppointments, SelectedDate } from '../../redux/Secertaria';
+
+const monthNames = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 const Calendar = () => {
-  const [currentYear, setCurrentYear] = useState(new Date().getFullYear());
-  const [currentMonth, setCurrentMonth] = useState(new Date().getMonth() + 1); // Zero-based month index
-  const [calendarDays, setCalendarDays] = useState([]);
+  const [currentDate, setCurrentDate] = useState(null);
   const [selectedDate, setSelectedDate] = useState(null);
-
   const dispatch = useDispatch();
 
-  useEffect(() => {
-    generateCalendar(currentYear, currentMonth);
-  }, [currentYear, currentMonth]);
+  // Build-time HTML and the first client render must agree. Use the visitor's
+  // current month after mounting rather than freezing a date into the build.
+  useEffect(() => { setCurrentDate(new Date()); }, []);
 
-  const generateCalendar = (year, month) => {
-    const firstDayOfMonth = new Date(year, month, 1);
-    const daysInMonth = new Date(year, month, 0).getDate();
-    const firstDayOfWeek = firstDayOfMonth.getDay();
-    const daysOfWeek = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-    const calendarArray = [];
+  if (!currentDate) {
+    return (
+      <section className="calendar-shell" aria-label="Appointment calendar" aria-busy="true">
+        <p role="status">Loading calendar…</p>
+      </section>
+    );
+  }
 
-    // Create headers for the days of the week
-    daysOfWeek.forEach((day) => {
-      calendarArray.push({ day, type: 'header' });
-    });
+  const year = currentDate.getFullYear();
+  const month = currentDate.getMonth();
+  const offset = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
 
-    // Create empty boxes for days before the first day of the month
-    for (let i = 0; i < firstDayOfWeek; i++) {
-      calendarArray.push({ day: null, type: 'empty' });
-    }
-
-    // Create boxes for each day of the month
-    for (let day = 1; day <= daysInMonth; day++) {
-      calendarArray.push({ day, type: 'date' });
-    }
-
-    setCalendarDays(calendarArray);
+  const changeMonth = delta => {
+    setCurrentDate(new Date(year, month + delta, 1));
   };
 
-  const handlePrevMonth = () => {
-    let newMonth = currentMonth - 1;
-    let newYear = currentYear;
-
-    if (newMonth < 1) { // Changed from < 1 to < 0 to match zero-based indexing
-      newMonth = 12; // December is month 11 in zero-based index
-      newYear--;
-    }
-
-    setCurrentMonth(newMonth);
-    setCurrentYear(newYear);
+  const selectDay = day => {
+    const date = { year, month: month + 1, day };
+    setSelectedDate(date);
+    dispatch(SelectedDate(date));
+    dispatch(getAppointments(date));
   };
-
-  const handleNextMonth = () => {
-    let newMonth = currentMonth + 1;
-    let newYear = currentYear;
-
-    if (newMonth > 12) { // Changed from > 12 to > 11 for zero-based index
-      newMonth = 1; // January is month 0 in zero-based index
-      newYear++;
-    }
-    setCurrentMonth(newMonth);
-    setCurrentYear(newYear);
-  };
-
-
-  const handleDateClick = (day) => {
-    setSelectedDate(new Date(currentYear, currentMonth, day).getDate());
-    dispatch(SelectedDate({ year: currentYear, month: currentMonth, day })); // Send 1-based month to Redux
-    dispatch(getAppointments({ day, month: currentMonth, year: currentYear })); // Send 1-based month to Redux
-  };
-
-  const monthNames = [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December',
-  ];
 
   return (
-    <div className="flex h-screen">
-      <div className="w-full mx-auto p-4">
-        <div className="bg-white shadow-lg rounded-lg overflow-hidden">
-          <div className="flex items-center justify-between px-6 py-3 bg-gray-700">
-            <button onClick={handlePrevMonth} className="text-white">
-              Previous
-            </button>
-            <h2 className="text-white">{`${monthNames[currentMonth - 1]} ${currentYear}`}</h2>
-            <button onClick={handleNextMonth} className="text-white">
-              Next
-            </button>
-          </div>
-          <div className="grid grid-cols-7 gap-2 p-4">
-            {calendarDays.map((item, index) => (
-              <div
-                key={index}
-                className={`text-center py-2 border cursor-pointer ${item.type === 'date' && selectedDate === item.day ? 'bg-blue-500 text-white' : ''}`}
-                onClick={item.type === 'date' ? () => handleDateClick(item.day) : null}
-              >
-                {item.day}
-              </div>
-            ))}
-          </div>
-        </div>
+    <section className="calendar-shell" aria-label="Appointment calendar">
+      <div className="calendar-header">
+        <button type="button" onClick={() => changeMonth(-1)} aria-label="Previous month">Previous</button>
+        <h2 aria-live="polite">{monthNames[month]} {year}</h2>
+        <button type="button" onClick={() => changeMonth(1)} aria-label="Next month">Next</button>
       </div>
-    </div>
+      <div className="calendar-grid">
+        {weekdays.map(day => <span key={day} className="calendar-weekday">{day}</span>)}
+        {Array.from({ length: offset }, (_, index) => <span key={'empty-' + index} aria-hidden="true" />)}
+        {Array.from({ length: daysInMonth }, (_, index) => {
+          const day = index + 1;
+          const selected = selectedDate?.day === day && selectedDate?.month === month + 1 && selectedDate?.year === year;
+          return (
+            <button type="button" key={day} aria-label={monthNames[month] + ' ' + day + ', ' + year}
+              aria-pressed={selected} onClick={() => selectDay(day)}>{day}</button>
+          );
+        })}
+      </div>
+    </section>
   );
 };
 

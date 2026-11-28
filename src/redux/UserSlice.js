@@ -1,47 +1,46 @@
-import { createSlice, createAsyncThunk, isRejected } from '@reduxjs/toolkit'
+import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
 import axios from 'axios'
 const initialState = {
   searchempty: true,
   localSearch: '',
-  createUser:{},
-  loginRequest: { isLoading: false, hasError: false, data: {} },
+  createUser:{ isLoading: false, hasError: false, error: false },
+  loginRequest: { isLoading: false, hasError: false, error: false, data: {} },
   searchResult: { isLoading: false, hasError: false },
   fullSearch: { isLoading: false, hasError: false },
   Mode: 'dark'
 }
-const url = process.env.REACT_APP_API_URL;
+const url = process.env.NEXT_PUBLIC_API_URL;
 
 export const getSearch = createAsyncThunk(
   "user/getSearch",
-  async (searchData) => {
+  async (searchData, { rejectWithValue }) => {
     try {
-      console.log(searchData)
       const response = await axios.get(url + '/patient', {
         params: searchData,
       });
       return response.data?.data;
     } catch (error) {
-      console.error(error);
+      return rejectWithValue(error.response?.data || { message: error.message });
     }
   });
   
 
 export const fullSearch = createAsyncThunk(
   "user/fullSearch",
-  async (filteredSearchParam) => {
+  async (filteredSearchParam, { rejectWithValue }) => {
     try {
       const response = await axios.get(url + `/patient/cases/search`, {
         params: filteredSearchParam
       })
       return response.data?.data;
     } catch (error) {
-      console.error(error);
+      return rejectWithValue(error.response?.data || { message: error.message });
     }
   });
 
   export const createUser = createAsyncThunk(
     "user/createUser",
-    async (payload) => {
+    async (payload, { rejectWithValue }) => {
       const {data,token} = payload
       const headers = {
         'Content-Type': 'application/json',
@@ -52,19 +51,18 @@ export const fullSearch = createAsyncThunk(
         const response = await axios.post(url + `/user`, data,{headers})
         return response.data?.data;
       } catch (error) {
-        console.error(error);
+        return rejectWithValue(error.response?.data || { message: error.message });
       }
     });
 
 export const loginRequest = createAsyncThunk(
   "user/loginRequest",
-  async (credintials) => {
+  async (credintials, { rejectWithValue }) => {
     try {
       const response = await axios.post(url + `/user/login`, credintials)
       return response.data?.data;
     } catch (error) {
-      console.error(error);
-      return  error.response.data;
+      return rejectWithValue(error.response?.data || { message: error.message });
     }
   });
 
@@ -79,8 +77,7 @@ export const UserSlice = createSlice({
       state.localSearch = action.payload
     },
     Logout:(state,action)=>{
-      state.loginRequest.data ={}
-      localStorage.removeItem('token')
+      state.loginRequest = { ...initialState.loginRequest };
     },
     changeMode: (state, action) => {
       state.Mode = action.payload
@@ -120,28 +117,39 @@ export const UserSlice = createSlice({
       .addCase(loginRequest.pending, (state, action) => {
         state.loginRequest.isLoading = true;
         state.loginRequest.error = false;
+        state.loginRequest.hasError = false;
+        state.loginRequest.message = '';
       })
       .addCase(loginRequest.fulfilled, (state, action) => {
-        state.loginRequest.data = action.payload;
+        state.loginRequest.data = action.payload || {};
         state.loginRequest.isLoading = false;
         state.loginRequest.error = false
+        state.loginRequest.hasError = false;
       })
       .addCase(loginRequest.rejected, (state, action) => {
         state.loginRequest.error = true
+        state.loginRequest.hasError = true;
         state.loginRequest.isLoading = false;
+        state.loginRequest.data = {};
+        state.loginRequest.message = action.payload?.message || action.error?.message || 'Login failed';
       })
       .addCase(createUser.pending, (state, action) => {
         state.createUser.isLoading = true;
         state.createUser.error = false;
+        state.createUser.hasError = false;
+        state.createUser.message = '';
       })
       .addCase(createUser.fulfilled, (state, action) => {
         state.createUser.data = action.payload;
         state.createUser.isLoading = false;
         state.createUser.error = false
+        state.createUser.hasError = false;
       })
       .addCase(createUser.rejected, (state, action) => {
         state.createUser.error = true
+        state.createUser.hasError = true;
         state.createUser.isLoading = false;
+        state.createUser.message = action.payload?.message || action.error?.message || 'Could not create user';
       })
   }
 })

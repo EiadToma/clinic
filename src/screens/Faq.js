@@ -1,8 +1,10 @@
+"use client";
+
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { sendFaqReq } from "../redux/FaqSlice";
 import { useEffect } from "react";
-import { useParams } from "react-router-dom";
+import { useParams } from "next/navigation";
 import { getHistoryLists, getFaq } from "../redux/FaqSlice";
 import PresentIllness from "../Components/Doctor/PresentIllness";
 import Related from "../Components/Doctor/Related";
@@ -44,7 +46,7 @@ const Faq = () => {
     if (result.meta?.requestStatus === "fulfilled") {
       setNotification({ type: "success", message: "FAQ case created!" });
     } else {
-      const { status, message } = result.payload;
+      const { status = '', message = 'Unable to save patient information.' } = result.payload || {};
       setNotification({
         type: "error",
         message: `Error ${status}: ${message}`,
@@ -55,7 +57,7 @@ const Faq = () => {
   };
 
   return (
-    <div className="container">
+    <div className="container patient-faq-layout">
       <div className="title-section sm:w-full">
         <p className="section-title">Frequently Asked Questions</p>
       </div>
@@ -78,7 +80,7 @@ const Faq = () => {
         />
       )}
 
-      <div className="m-9">
+      <div className="form-actions">
         <button className="Submit-btn" onClick={sendFaq}>
           Save patient Info
         </button>

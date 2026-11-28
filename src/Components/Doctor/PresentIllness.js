@@ -1,7 +1,9 @@
+"use client";
+
 import { useDispatch, useSelector } from 'react-redux'
 import { updatePresent, updatePhotos } from '../../redux/FaqSlice'
 import FaqModal from './FaqModal'
-import { MultiSelect } from 'react-multi-select-component'
+import { MultiSelect } from '../MultiSelect'
 import { useState } from 'react'
 
 const PresentIllness = () => {
@@ -23,13 +25,13 @@ const PresentIllness = () => {
   const disabilities = ['walked befor and now', 'used to walk but not now', 'has not been walking for a long time', 'disabled patient', 'has not walked for while and now he is walking']
   const lesionList = Lists?.lesions?.map(item => ({ label: item.type, value: item.id })) || [];
   const deformities = Lists?.deformities?.map(item => ({ label: item.type, value: item.id })) || [];
-  const clinicalList = Lists?.classificaations.map(item => ({ label: item.type, value: item.id })) || [];
+  const clinicalList = Lists?.classificaations?.map(item => ({ label: item.type, value: item.id })) || [];
   const causesList = Lists?.causes?.map(item => ({ label: item.cause, value: item.id })) || [];
   //add table choices lists to reduce rows
 
   return (
     <div className='form-container rounded w-1/2  mb-5'>
-      <h3 className='title'>PresentIlness</h3>
+      <h3 className='title'>Present illness</h3>
       <hr className="my-4 border-t-2 border-gray-300" />
       <div className='w-10/12 m-2 flex flex-col'>
         <label className='label'> Type (s) of the main lesion</label>
@@ -103,13 +105,8 @@ const PresentIllness = () => {
       </div>
       <div>
         <h5 className='title'>Vascular status</h5>
-        <div className='w-full flex flex-row justify-center'>
-          <div className='w-1/4'></div>
-          <p className='w-1/4'>left</p>
-          <div className='w-1/4'></div>
-          <p className='w-1/4'>right</p>
-        </div>
-        <table className='w-full h-300'>
+        <table className='vascular-table'>
+          <thead><tr><th scope="col">Vascular assessment</th><th colSpan={2} scope="colgroup">Left</th><th colSpan={2} scope="colgroup">Right</th></tr></thead>
           <tbody>
             <tr>
               <td className='w-20 py-2 '>Posterior</td>

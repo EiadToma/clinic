@@ -1,11 +1,14 @@
+'use client';
+
 import {useState} from 'react'
+import { useParams } from 'next/navigation'
 import SuccessToaster from './SuccessToaster'
 import { useDispatch ,useSelector} from 'react-redux'
 import { sendFaqReq } from '../redux/FaqSlice'
 const SubmitBtn = () => {
   const state =useSelector(state=>state.faq)
   const [notification, setNotification] = useState(null)
-  const patientId = useSelector(state=>state.patient.patient.id)
+  const { id: patientId } = useParams()
   const dispatch = useDispatch()
   // const title = useSelector(state=>state.faq.created.status)
   const [isCaseCreated,setIsCaseCreated]=useState(false)
@@ -28,11 +31,11 @@ const SubmitBtn = () => {
     form.append('related_consultation_attachment',state.related_consultation_attachment)
     form.append('plan_of_managment',plan_of_managment)
     form.append('recommendation',recommendation)
-    const result = await dispatch(sendFaqReq({form,patientId}));
+    const result = await dispatch(sendFaqReq({form,id:patientId}));
     if (result.meta.requestStatus === 'fulfilled') {
       setNotification({ type: 'success', message: 'FAQ case created!' });
     } else {
-      const { status, message } = result.payload;
+      const { status, message = 'Unable to save patient information.' } = result.payload || {};
       setNotification({
         type: 'error',
         message: `Error ${status}: ${message}`,

@@ -3,43 +3,39 @@ import axios from 'axios'
 const initialState = {date:{},
 createNew:{isLoading:false,hasError:false},
 payments:{isLoading:false,hasError:false},
-appointments:{data:{data:[]}},
-patientAppointments:{}
+appointments:{data:{data:[]},isLoading:false,hasError:false},
+patientAppointments:{data:{data:[]},isLoading:false,hasError:false}
 }
-const url = process.env.REACT_APP_API_URL;
+const url = process.env.NEXT_PUBLIC_API_URL;
 
 export const getAppointments = createAsyncThunk(
   "patient/getAppointments", 
-  async (date) => {
+  async (date, { rejectWithValue }) => {
     try {
-      console.log(date)
-      // need to add date to param
       const response = await axios.get(url+'/visits',{params:date})
       return response.data;
     } catch (error) {
-      return error.data;
+      return rejectWithValue(error.response?.data || { message: error.message });
     }
 });
 
 export const addPayment = createAsyncThunk(
   "patient/addPayment", 
-  async (data) => {
+  async (data, { rejectWithValue }) => {
     try {
-      console.log(data)
       const body = {name:data.name,amount:data.amount}
       const response = await axios.post(url+`/visits/${data.id}/payment`,body)
       return response.data;
     } catch (error) {
-      return error.data;
+      return rejectWithValue(error.response?.data || { message: error.message });
     }
 });
 
 export const createAppointment = createAsyncThunk(
   "patient/createAppointment", 
-  async (data) => {
+  async (data, { rejectWithValue }) => {
     try {
       const {formData,token} =data
-      console.log(formData)
       const headers = {
         'Content-Type': 'application/json',
         Authorization: token,
@@ -48,20 +44,20 @@ export const createAppointment = createAsyncThunk(
       const response = await axios.post(url+'/visits',formData,{headers})
       return response.data;
     } catch (error) {
-      return error.data;
+      return rejectWithValue(error.response?.data || { message: error.message });
     }
 });
 
 export const getPatientAppointments = createAsyncThunk(
   "patient/getPatientAppointments", 
-  async (data) => {
+  async (data, { rejectWithValue }) => {
     try {
       const response = await axios.get(url+'/visits', {
         params: data,
       })
       return response.data;
     } catch (error) {
-      console.log(error) 
+      return rejectWithValue(error.response?.data || { message: error.message });
     }
 });
 
@@ -75,7 +71,9 @@ export const SecertariaSlice = createSlice({
       state.date.year=action.payload.year
     },
     DeleteAppointment:(state,action)=>{
-      state.appointments.data.data= state.appointments.data.data?.filter(item=>item.id !==action.payload)
+      if (state.appointments.data?.data) {
+        state.appointments.data.data = state.appointments.data.data.filter(item => item.id !== action.payload);
+      }
       axios.delete(url+`/visits/${action.payload}`)
     },
     DeletePatient:(state,action)=>{
@@ -83,7 +81,11 @@ export const SecertariaSlice = createSlice({
     },
     AddPayment:(state,action)=>{
       const {newPayment,id} = action.payload
-      state.appointments.data.data.find(item => item.id === id)?.Payments.push(newPayment)
+      const appointment = state.appointments.data?.data?.find(item => item.id === id);
+      if (appointment) {
+        appointment.Payments ??= [];
+        appointment.Payments.push(newPayment);
+      }
     }
  
   },
@@ -94,7 +96,7 @@ export const SecertariaSlice = createSlice({
       state.appointments.hasError = false;
     })
       .addCase(getAppointments.fulfilled, (state, action) => {
-        state.appointments.data = action.payload;
+        state.appointments.data = action.payload || { data: [] };
         state.appointments.isLoading = false;
         state.appointments.hasError = false
       })
@@ -107,9 +109,7 @@ export const SecertariaSlice = createSlice({
         state.createNew.hasError = false;
       })
       .addCase(createAppointment.fulfilled, (state, action) => {
-        state.createNew = action.payload;
-        state.createNew.isLoading = false;
-        state.createNew.hasError = false
+        state.createNew = { ...action.payload, isLoading: false, hasError: false };
         })
       .addCase(createAppointment.rejected, (state, action) => {
         state.createNew.hasError = true
@@ -120,7 +120,7 @@ export const SecertariaSlice = createSlice({
           state.patientAppointments.hasError = false;
         })
       .addCase(getPatientAppointments.fulfilled, (state, action) => {
-          state.patientAppointments.data = action.payload;
+          state.patientAppointments.data = action.payload || { data: [] };
           state.patientAppointments.isLoading = false;
           state.patientAppointments.hasError = false
           })

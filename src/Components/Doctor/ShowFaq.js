@@ -3,23 +3,23 @@ import { useDispatch, useSelector } from "react-redux";
 import { deleteCase } from "../../redux/PatientSlice";
 import Modal from "./Modal";
 import ShowRechecks from "./ShowRechecks";
+import PhotoDialog from "./PhotoDialog";
 
 const ShowFaq = ({ FAQ, index }) => {
-  const [showPrev, setShowPrev] = useState(false);
-  const [showCurrent, setShowCurrent] = useState(false);
-  const [showXray, setShowXray] = useState(false);
+  const [activePhoto, setActivePhoto] = useState(null);
 
   // need to change the url in images to the var url if he change it later
-  const url = process.env.REACT_APP_API_URL;
+  const url = process.env.NEXT_PUBLIC_API_URL;
   const mode = useSelector((state) => state.user.Mode);
   const isDark = mode === "dark";
   const RowStyle = `${isDark ? "bg-gray-800 text-gray-200" : "bg-white text-gray-800"} border-b border-gray-300`;
   const ThStyle = `px-6 py-4 ${isDark ? "text-cyan-300" : "text-cyan-700"} font-semibold w-1/2 whitespace-nowrap`;
 
   const dispatch = useDispatch();
-  console.log(FAQ);
 
   const faqData = FAQ?.PresentIllness || {};
+  const photoTitles = ["Previous photo", "Current photo", "X-ray photo"];
+  const photoUrl = faqData.IllnessPhotos?.[activePhoto]?.url;
   const Recommendation = FAQ?.Recommendation;
   const RelatedConsultation = FAQ?.RelatedConsultation;
   const PlanOfManagment = FAQ?.PlanOfManagment;
@@ -61,75 +61,42 @@ const ShowFaq = ({ FAQ, index }) => {
             <td className="px-6 py-4">
               <button
                 className={`block w-1/3 my-1 m-auto text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center ${isDark ? "dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800" : ""}`}
-                onClick={() => setShowPrev(true)}
+                disabled={!faqData.IllnessPhotos?.[0]?.url}
+                onClick={() => setActivePhoto(0)}
               >
                 View Previous
               </button>
             </td>
           </tr>
 
-          {showPrev && (
-            <div className="fixed inset-0 flex items-center justify-center bg-gray-800 bg-opacity-75 z-50">
-              <div className="relative bg-black rounded-lg shadow-lg w-fit">
-                <button onClick={() => setShowPrev(false)} className="absolute top-2 right-2 text-white text-2xl">
-                  &times;
-                </button>
-                <div className=" w-11/12 h-1/3 center">
-                  <img src={url + `/${faqData?.IllnessPhotos[0].url}`} className="w-full h-auto rounded" />
-                </div>
-              </div>
-            </div>
-          )}
 
           <tr className={RowStyle}>
             <th className={ThStyle}>Current Photo</th>
             <td className="px-6 py-4">
               <button
                 className={`block w-1/3 my-1 m-auto text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center ${isDark ? "dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800" : ""}`}
-                onClick={() => setShowCurrent(true)}
+                disabled={!faqData.IllnessPhotos?.[1]?.url}
+                onClick={() => setActivePhoto(1)}
               >
                 View Current
               </button>
             </td>
           </tr>
 
-          {showCurrent && (
-            <div className="fixed inset-0 flex items-center justify-center bg-gray-800 bg-opacity-75 z-50">
-              <div className="relative bg-black rounded-lg shadow-lg w-fit">
-                <button onClick={() => setShowCurrent(false)} className="absolute top-2 right-2 text-white text-2xl">
-                  &times;
-                </button>
-                <div className=" w-11/12 h-1/3 center ">
-                  <img src={url + `/${faqData?.IllnessPhotos[1].url}`} className="w-full h-auto rounded" />
-                </div>
-              </div>
-            </div>
-          )}
 
           <tr className={RowStyle}>
             <th className={ThStyle}>XRay Photo</th>
             <td className="px-6 py-4">
               <button
                 className={`block w-1/3 my-1 m-auto text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center ${isDark ? "dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800" : ""}`}
-                onClick={() => setShowXray(true)}
+                disabled={!faqData.IllnessPhotos?.[2]?.url}
+                onClick={() => setActivePhoto(2)}
               >
                 View XRay
               </button>
             </td>
           </tr>
 
-          {showXray && (
-            <div className="fixed inset-0 flex items-center justify-center bg-gray-800 bg-opacity-75 z-50">
-              <div className="relative bg-black rounded-lg shadow-lg w-fit">
-                <button onClick={() => setShowXray(false)} className="absolute top-2 right-2 text-white text-2xl">
-                  &times;
-                </button>
-                <div className=" w-11/12 h-1/3 center">
-                  <img src={url + `/${faqData?.IllnessPhotos[2].url}`} className="w-full h-auto rounded" />
-                </div>
-              </div>
-            </div>
-          )}
 
           <tr className={RowStyle}>
             <th className={ThStyle}>Notes</th>
@@ -137,11 +104,11 @@ const ShowFaq = ({ FAQ, index }) => {
           </tr>
           <tr className={RowStyle}>
             <th className={ThStyle}>Picture 1</th>
-            <td className="px-6 py-4"><Modal data="first" /></td>
+            <td className="px-6 py-4"><Modal data="first" lesion={faqData.LesionIllness} /></td>
           </tr>
           <tr className={RowStyle}>
             <th className={ThStyle}>Picture 2</th>
-            <td className="px-6 py-4"><Modal data="second" /></td>
+            <td className="px-6 py-4"><Modal data="second" lesion={faqData.LesionIllness} /></td>
           </tr>
 
           {/* Sinbad Section */}
@@ -334,6 +301,11 @@ const ShowFaq = ({ FAQ, index }) => {
           </tr>
         </tbody>
       </table>
+      {activePhoto !== null && photoUrl && (
+        <PhotoDialog title={photoTitles[activePhoto]} onClose={() => setActivePhoto(null)}>
+          <img src={url + '/' + photoUrl} className="w-full h-auto rounded" alt={photoTitles[activePhoto]} />
+        </PhotoDialog>
+      )}
 
       {/* Plan of Management */}
       <h5 className="text-2xl font-bold bg-emerald-700 text-white px-4 py-2 mt-6 rounded-t-lg">

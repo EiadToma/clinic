@@ -1,70 +1,54 @@
-# Getting Started with Create React App
+﻿# Diabetes Clinic Management
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+The clinic frontend runs on Next.js 16 (App Router), React 19, Redux Toolkit, and Tailwind CSS. The existing backend API and public URLs are preserved.
 
-## Available Scripts
+## Run locally
 
-In the project directory, you can run:
+Use Node.js 20.9 or newer.
 
-### `npm start`
+```sh
+npm install
+```
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_API_URL` to your clinic backend, including its API prefix. Next.js embeds this public URL at build time. The existing `REACT_APP_API_URL` variable remains supported as a migration fallback; new configuration should use `NEXT_PUBLIC_API_URL`.
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+```sh
+npm run dev
+```
 
-### `npm test`
+Open http://localhost:3000. The root redirects to `/clinic`, the login page. On Windows PowerShell with scripts disabled, use `npm.cmd` in place of `npm`.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+For production:
 
-### `npm run build`
+```sh
+npm run build
+npm start
+```
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+Deploy using a Next.js-compatible Node host. The old Create React App/GitHub Pages deployment scripts have been removed.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## Structure
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+- `src/app`: Next.js pages, dynamic patient routes, root layout, and Redux provider.
+- `src/screens`: clinical screens reused by the corresponding Next.js routes.
+- `src/Components`: navigation, forms, tables, dialogs, and anatomy maps.
+- `src/redux`: API requests and application state; each provider creates its own store.
+- `src/lib/anatomy-regions.mjs`: image-space geometry and stable region IDs.
 
-### `npm run eject`
+Patient case, history, and appointment-detail pages obtain patient IDs from the URL so direct links and refreshes work.
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+## Anatomy maps
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+`FirstPhoto` and `SecondPhoto` use one reusable SVG map. Each illustration and its selectable regions share the same coordinate system, so they stay aligned at every viewport size. The full lower-leg image is displayed without cropping.
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+Click a region, use arrow keys and Enter/Space, or use the region picker. Selected regions can be removed from the selection list. Saved-record dialogs are read-only and show the regions belonging to their displayed case. Existing string, numeric, and JSON-encoded saved IDs are accepted; new values retain the original string ID format. The duplicated foot region 27 ID has been corrected.
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+## Verification
 
-## Learn More
+```sh
+npm test
+npm run build
+npm run test:e2e
+```
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+Unit tests verify stable IDs, selection normalization, and geometry bounds. Playwright checks direct routes, desktop/mobile overflow, navigation, and map editing/viewing with synthetic API responses. It uses installed Chrome on Windows; set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to override the browser executable. Screenshots and traces are written to ignored `test-results` on browser test runs. Live backend authentication and persistence require your backend and account.

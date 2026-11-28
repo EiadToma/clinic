@@ -1,3 +1,5 @@
+"use client";
+
 import React from 'react';
 import Dropdown from './Dropdown';
 import { useSelector } from 'react-redux';
@@ -5,9 +7,9 @@ const Table = ({ data }) => {
     const Theme=useSelector(state=>state.user.Mode)
     const localSearch = useSelector(state=>state.user.localSearch)
     if(localSearch)
-      data = data.filter(item => item.name && item.name.toLowerCase().includes(localSearch.toLowerCase()));
+      data = (data || []).filter(item => item.name && item.name.toLowerCase().includes(localSearch.toLowerCase()));
     return (
-    <div className={`relative w-full shadow-md sm:rounded-lg ${Theme === 'dark' ? 'dark:bg-gray-900' : ''}`}>
+    <div className={`table-scroll relative w-full shadow-md sm:rounded-lg ${Theme === 'dark' ? 'dark:bg-gray-900' : ''}`}>
       <table className="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
         <thead className={`text-xs text-gray-700 uppercase bg-gray-50 ${Theme==='dark' ? ' dark:bg-gray-700 dark:text-gray-400' : ''}`}>
           <tr>

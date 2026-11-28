@@ -1,7 +1,9 @@
+"use client";
+
 import { useDispatch, useSelector } from 'react-redux';
-import { MultiSelect } from 'react-multi-select-component';
-import { getFaq } from '../redux/FaqSlice';
-import { useState } from 'react';
+import { MultiSelect } from '../Components/MultiSelect';
+import { getFaq, getHistoryLists } from '../redux/FaqSlice';
+import { useState, useEffect } from 'react';
 import PatientsTable from '../Components/TestTabel'
 import { fullSearch } from '../redux/UserSlice';
 import SuccessToast from '../Components/SuccessToaster'
@@ -50,12 +52,14 @@ const SearchPage = () => {
   const Lists = useSelector(state => state.faq.faqData?.data?.data);
 
   const historylist = useSelector(state => state.faq.historyLists?.data)
-  const amputaionList = historylist.amputations?.map(item => ({ label: item.type, value: item.id })) || []
-  const cardiovascular_drugs = historylist.cardiovascular_drugs?.map(item => ({ label: item.name, value: item.id })) || []
-  const diabetes_drugs = historylist.diabetes_drugs?.map(item => ({ label: item.name, value: item.id })) || []
+  const amputaionList = historylist?.data?.amputations?.map(item => ({ label: item.type, value: item.id })) || []
+  const cardiovascular_drugs = historylist?.data?.cardiovascular_drugs?.map(item => ({ label: item.name, value: item.id })) || []
+  const diabetes_drugs = historylist?.data?.diabetes_drugs?.map(item => ({ label: item.name, value: item.id })) || []
   //
-  if (!Lists)
-    dispatch(getFaq())
+  useEffect(() => {
+    if (!Lists) dispatch(getFaq());
+  }, [dispatch, Lists]);
+  useEffect(() => { dispatch(getHistoryLists()); }, [dispatch]);
 
   const lesionList = Lists?.lesions?.map(item => ({ label: item.type, value: item.id })) || [];
   const deformities = Lists?.deformities?.map(item => ({ label: item.type, value: item.id })) || [];
@@ -66,7 +70,6 @@ const SearchPage = () => {
   const dopplerList = ['Normal', 'Acceptable', 'Weak', 'Abscent']
   const disabilities = ['walked befor and now', 'used to walk but not now', 'has not been walking for a long time', 'disabled patient', 'has not walked for while and now he is walking']
 
-  console.log(gender)
   const searchParam = {
     mainLesionIds: main.map(option => option.value).join(","),
     secondaryLesionIds: second.map(option => option.value).join(","),
@@ -113,14 +116,13 @@ const SearchPage = () => {
     );
     dispatch(fullSearch(filteredSearchParam))
   };
-  console.log(result)
   return (
 
-    <div className='form-container rounded w-10/12 m-auto mb-5'>
+    <div className='form-container full-search'>
       <h3 className='title'>Search Criteria</h3>
       {searching && <SuccessToast title={'Searching..'} />}
       <span className='line'></span>
-      <div className='h-fit w-full flex flex-row '>
+      <div className='search-columns'>
         <div className='w-1/2  border-r-2 border-gray-300'>
           <h5 className='title'>Lesion status</h5>
           <div className='w-8/12 m-2 inline-block flex-col'>
@@ -173,13 +175,8 @@ const SearchPage = () => {
           </div>
 
           <h5 className='title'>Vascular status</h5>
-          <div className='w-full flex flex-row justify-center'>
-            <div className='w-1/4'></div>
-            <p className='w-1/4'>left</p>
-            <div className='w-1/4'></div>
-            <p className='w-1/4'>right</p>
-          </div>
-          <table className='w-full h-300'>
+          <table className='vascular-table'>
+          <thead><tr><th scope="col">Vascular assessment</th><th colSpan={2} scope="colgroup">Left</th><th colSpan={2} scope="colgroup">Right</th></tr></thead>
             <tbody>
               <tr>
                 <td className='w-20 py-2 '>Posterior</td>

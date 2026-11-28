@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useState } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
 import { createPatient } from '../redux/PatientSlice'
@@ -21,7 +23,6 @@ const Patient_create = () => {
     const newSelectedOption = gender === value ? null : value;
     setGender(newSelectedOption);
   };
-  const token = localStorage.getItem('token')
   const dispatch = useDispatch()
   const data = {
     name: name,
@@ -38,6 +39,7 @@ const Patient_create = () => {
   }
 
   const handleCreatePatient = async () => {
+    const token = localStorage.getItem('token');
     const result = await dispatch(createPatient({ data, token }));
     if (result.meta.requestStatus === 'fulfilled') {
       setNotification({ type: 'success', message: 'Patient created successfully!' });
@@ -53,17 +55,17 @@ const Patient_create = () => {
 
 
   return (
-    <div className={`pt-2 pb-3 m-auto sm:w-full md:w-11/12 container form-container`}>
+    <div className={`clinic-form form-container`}>
       {notification && (
         <SuccessToaster
           title={notification.type === 'success' ? notification.message : `Error: ${notification.message}`}
           color={notification.type === 'success'?'green':'red'}
         />
       )}
-      <div className='title-section'><div className='col'></div><p className='section-title text-black'>User create</p></div>
+      <div className='title-section'><div className='col'></div><p className='section-title text-black'>Create Patient</p></div>
 
-      <div style={{ display: "block", width: "100%", height: "fit-content", padding: "10px" }}>
-        <div className=' md:w-3/5 sm:w-full'>
+      <div className="clinic-fields">
+        <div className='clinic-fields'>
           <div className='md:w-10/12 m-2 flex flex-col  sm:w-full'>
             <label className={` text-3xl font-medium leading-normal m-2 break-words ${mode === 'dark' ? 'text-blue-100' : 'text-blue-800'}`}> Name</label>
             <input className='form-input' type='text' placeholder='patient name ' value={name} onChange={e => setName(e.target.value)} />
@@ -74,8 +76,8 @@ const Patient_create = () => {
           </div>
           <div className='md:w-10/12 m-2 sm:w-full'>
             <label className={` text-3xl font-medium block leading-normal m-2 break-words ${mode === 'dark' ? 'text-blue-100' : 'text-blue-800'}`}> Gender</label>
-            <div className={`inline-block m-2 w-fit h-fit p-2 rounded ${gender === 'true' ? 'bg-green-500' : 'bg-blue-200'}`} onClick={() => handleRadioChange('true')}>Male</div>
-            <div className={`inline-block m-2 w-fit h-fit p-2 rounded ${gender === 'false' ? 'bg-green-500' : 'bg-blue-200'} `} onClick={() => handleRadioChange('false')}>Female</div>
+            <button type="button" aria-pressed={gender === 'true'} className={`inline-block m-2 w-fit h-fit p-2 rounded ${gender === 'true' ? 'bg-green-500' : 'bg-blue-200'}`} onClick={() => handleRadioChange('true')}>Male</button>
+            <button type="button" aria-pressed={gender === 'false'} className={`inline-block m-2 w-fit h-fit p-2 rounded ${gender === 'false' ? 'bg-green-500' : 'bg-blue-200'} `} onClick={() => handleRadioChange('false')}>Female</button>
           </div>
           <div className='md:w-10/12 m-2 flex flex-col sm:w-full'>
             <label className={` text-3xl font-medium leading-normal m-2 break-words ${mode === 'dark' ? 'text-blue-100' : 'text-blue-800'}`}>Current Address</label>

@@ -1,4 +1,7 @@
+'use client';
+
 import { useEffect, useState } from "react";
+import { useParams } from "next/navigation";
 import { useDispatch, useSelector } from "react-redux";
 import { getPatientData } from "../../redux/PatientSlice";
 import Loading from "../Loading";
@@ -8,7 +11,7 @@ const ShowHistory = () => {
   const [General, setGeneral] = useState(true);
   const dispatch = useDispatch();
   const mode = useSelector((state) => state.user.Mode);
-  const id = useSelector((state) => state.patient.patient.id);
+  const { id } = useParams();
   const patientInfo = useSelector((state) => state.patient.patientInfo);
   const loading = patientInfo.isLoading;
 
@@ -29,7 +32,7 @@ const ShowHistory = () => {
     <div className="w-full flex flex-col items-center">
       <div
         className={`${isDark ? "bg-gray-900 text-white" : "bg-gray-50 text-gray-900"} 
-        w-11/12 rounded-lg shadow-lg border border-cyan-600 overflow-hidden`}
+        w-11/12 rounded-lg shadow-lg border border-cyan-600 overflow-x-auto`}
       >
         {/* Header */}
         <div
@@ -51,7 +54,7 @@ const ShowHistory = () => {
         {/* Collapsible Section */}
         <div
           style={{
-            maxHeight: General ? "1000px" : "0",
+            display: General ? "block" : "none",
             transition: "max-height 0.5s ease-in-out",
             overflow: "hidden",
           }}
@@ -62,7 +65,7 @@ const ShowHistory = () => {
                 <th className={ThStyle}>Since-DM</th>
                 <td className="px-6 py-4">
                   {HistoryData?.SinceDM
-                    ? `${HistoryData.SinceDM.number}, ${HistoryData.SinceDM.number}`
+                    ? `${HistoryData.SinceDM.number}, ${HistoryData.SinceDM.text}`
                     : "No Data"}
                 </td>
               </tr>

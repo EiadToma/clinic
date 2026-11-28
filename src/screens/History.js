@@ -1,9 +1,11 @@
+"use client";
+
 import React, { useState } from 'react'
 import { sendHistory } from '../redux/PatientSlice'
-import { useParams } from 'react-router-dom'
+import { useParams } from 'next/navigation'
 import { useDispatch, useSelector } from 'react-redux'
 import SuccessToaster from '../Components/SuccessToaster'
-import { MultiSelect } from 'react-multi-select-component'
+import { MultiSelect } from '../Components/MultiSelect'
 const History = () => {
   const dispatch = useDispatch()
   const {id} = useParams()
@@ -61,7 +63,7 @@ const History = () => {
 
     try {
       const result = await dispatch(sendHistory({ data, id })).unwrap()
-      if (result?.status ||result?.data?.status) {
+      if ((typeof result === 'number' && result >= 200 && result < 300) || result?.status || result?.data?.status) {
         setToastType('success')
         setToastMessage('History created successfully!')
       } else {
@@ -77,10 +79,7 @@ const History = () => {
   }
   return (
     <div
-      className={`${mode === 'dark'
-        ? ' bg-[rgba(213,225,247,0.548)]'
-        : 'bg-gray-50'
-        } w-11/12 mx-auto p-2 flex flex-col justify-between`}
+      className="clinic-form form-container"
     >
       {iscreated && <SuccessToaster title={toastMessage} type={toastType} />}
       <div className='w-10/12 m-2 justify-between' >
